@@ -21,6 +21,18 @@ class UpdateWorkflowCommand(WorkflowCommandBase):
             workflow_id, workflow_data
         )
 
+        # Status and metadata updates do not replace the workflow graph. A
+        # listing toggle supplies only is_active, without any node payload.
+        if workflow_data.nodes is None:
+            if (
+                "is_active" in workflow_data.model_fields_set
+                and updated_workflow.active_version_id
+            ):
+                updated_workflow = self.workflow_repository.set_active_version(
+                    workflow.id, updated_workflow.active_version_id
+                )
+            return updated_workflow
+
         workflow_version = self.create_new_version(updated_workflow)
 
         # Create nodes and edges if provided
