@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 from uuid import UUID
 from datetime import datetime
@@ -79,8 +79,8 @@ class WorkflowUpdateRequest(BaseModel):
     is_active: Optional[bool] = None
     """Updated active status."""
 
-    nodes: Optional[List[NodeCreatePayload]] = None
-    """Ordered nodes to associate with the new workflow version. Optional."""
+    nodes: Optional[List[NodeCreatePayload]] = Field(default=None, min_length=1)
+    """Omit or pass null to preserve the graph; a nonempty list replaces it."""
 
 
 class WorkflowInDB(WorkflowBase):
