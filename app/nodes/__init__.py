@@ -12,6 +12,7 @@ from .edit_fields import NODE as EDIT_FIELDS_NODE
 from .test_action import NODE as TEST_ACTION_NODE
 from .sendly import NODE as SENDLY_NODE
 from .looply import NODE as LOOPLY_NODE
+from .identies import NODE as IDENTIES_NODE
 
 __all__ = [
     "EVENT_RECEIVED_NODE",
@@ -23,4 +24,5 @@ __all__ = [
     "TEST_ACTION_NODE",
     "SENDLY_NODE",
     "LOOPLY_NODE",
+    "IDENTIES_NODE",
 ]

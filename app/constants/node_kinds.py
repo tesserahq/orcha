@@ -354,6 +354,7 @@ from app.nodes import (
     TEST_ACTION_NODE,
     SENDLY_NODE,
     LOOPLY_NODE,
+    IDENTIES_NODE,
 )
 
 # All node instances
@@ -367,6 +368,7 @@ _ALL_NODES = [
     TEST_ACTION_NODE,
     SENDLY_NODE,
     LOOPLY_NODE,
+    IDENTIES_NODE,
 ]
 
 # Kind registry - converted to dict format for API compatibility
