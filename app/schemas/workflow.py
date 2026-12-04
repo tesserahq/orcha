@@ -104,6 +104,9 @@ class WorkflowInDB(WorkflowBase):
 class Workflow(WorkflowInDB):
     """Schema for workflow data returned in API responses. Inherits all fields from WorkflowInDB."""
 
+    trigger_event_types: List[str] = Field(default_factory=list)
+    """Event types subscribed to by the active workflow version."""
+
     created_by: Optional[User] = None
     """The user who created the workflow."""
 

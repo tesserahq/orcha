@@ -1,6 +1,6 @@
 from typing import List, Optional
 from uuid import UUID
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 from sqlalchemy import select, update
 from app.models.workflow import Workflow
 from app.models.workflow_version import WorkflowVersion
@@ -60,7 +60,15 @@ class WorkflowRepository(SoftDeleteRepository[Workflow]):
         Returns:
             Select: SQLAlchemy select statement for workflows
         """
-        return select(Workflow).order_by(Workflow.created_at.desc())
+        return (
+            select(Workflow)
+            .options(
+                selectinload(Workflow.active_version).selectinload(
+                    WorkflowVersion.nodes
+                )
+            )
+            .order_by(Workflow.created_at.desc())
+        )
 
     def get_active_workflows(self, skip: int = 0, limit: int = 100) -> List[Workflow]:
         """

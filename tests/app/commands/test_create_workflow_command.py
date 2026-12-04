@@ -113,6 +113,7 @@ def test_create_workflow_with_nodes_auto_edges(db, setup_user):
         name="Node 1",
         description="Test node 1",
         kind="orcha-nodes.base.event_received",
+        parameters={"event_types": ["test.created"]},
         properties=[{"a": 1}],
         ui_settings={"x": 1},
     )

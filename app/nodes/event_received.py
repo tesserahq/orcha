@@ -34,11 +34,12 @@ class EventReceivedDescription(NodeDescription):
     properties: List[NodeProperty] = field(
         default_factory=lambda: [
             NodeProperty(
-                display_name="Event Type",
-                name="event_type",
-                type=NodePropertyType.String,
-                default="",
-                description="The name of the event to receive.",
+                display_name="Event Types",
+                name="event_types",
+                type="multiOptions",
+                default=[],
+                required=True,
+                description="Exact event types that trigger this workflow (1–20 unique types).",
             ),
             NodeProperty(
                 display_name="Event Example Payload",
