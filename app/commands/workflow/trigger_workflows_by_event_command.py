@@ -164,25 +164,9 @@ class TriggerWorkflowsByEventCommand:
         return False
 
     def _node_matches_event_type(self, node: Node, event_type: str) -> bool:
-        """
-        Check if an event trigger node matches the given event type.
-
-        Event trigger nodes have their event_type stored in the properties field
-        as a list of dicts, e.g., [{"event_type": "test_event"}].
-
-        Args:
-            node: The event trigger node to check
-            event_type: The event type to match
-
-        Returns:
-            bool: True if the node matches the event type, False otherwise
-        """
-        if not node.parameters:
-            return False
-
-        logger.info(f"Node parameters: {node.parameters}")
-
-        if node.parameters.get("event_type") == event_type:
-            return True
-
-        return False
+        """Match exact types, including the legacy single-type parameter."""
+        parameters = node.parameters or {}
+        event_types = parameters.get("event_types")
+        return (
+            isinstance(event_types, list) and event_type in event_types
+        ) or parameters.get("event_type") == event_type

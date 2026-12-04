@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 from typing import Optional
 from uuid import UUID
 from datetime import datetime
@@ -129,3 +129,28 @@ class NodeCreatePayload(BaseModel):
     properties: Optional[list[dict]] = None
     ui_settings: Optional[dict] = None
     parameters: Optional[dict] = None
+
+    @model_validator(mode="after")
+    def validate_event_types(self):
+        if self.kind != "orcha-nodes.base.event_received":
+            return self
+        parameters = dict(self.parameters or {})
+        if "event_types" not in parameters:
+            legacy = parameters.get("event_type")
+            if not isinstance(legacy, str) or not legacy.strip():
+                raise ValueError("At least one non-empty event type is required")
+            parameters["event_types"] = [legacy]
+        event_types = parameters["event_types"]
+        if not isinstance(event_types, list) or not 1 <= len(event_types) <= 20:
+            raise ValueError("event_types must contain between 1 and 20 event types")
+        if any(
+            not isinstance(value, str) or not value.strip() for value in event_types
+        ):
+            raise ValueError("event_types must contain non-empty strings")
+        event_types = [value.strip() for value in event_types]
+        if len(set(event_types)) != len(event_types):
+            raise ValueError("event_types must not contain duplicates")
+        parameters["event_types"] = event_types
+        parameters.pop("event_type", None)
+        self.parameters = parameters
+        return self

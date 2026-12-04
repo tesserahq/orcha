@@ -38,3 +38,21 @@ class Workflow(Base, TimestampMixin, SoftDeleteMixin):
         foreign_keys="WorkflowVersion.workflow_id",
     )
     created_by = relationship("User", foreign_keys=[created_by_id])
+
+    @property
+    def trigger_event_types(self) -> list[str]:
+        """Exact event subscriptions for the active version, including old nodes."""
+        if not self.active_version:
+            return []
+        result = []
+        for node in self.active_version.nodes:
+            if node.kind != "orcha-nodes.base.event_received":
+                continue
+            parameters = node.parameters or {}
+            values = parameters.get("event_types")
+            values = list(values) if isinstance(values, list) else []
+            values.append(parameters.get("event_type"))
+            for value in values:
+                if isinstance(value, str) and value and value not in result:
+                    result.append(value)
+        return result
