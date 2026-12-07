@@ -48,7 +48,29 @@ class ExecuteWorkflowCommand:
         event: Optional[EventBase] = None,
         triggered_by: str = "manual",
     ) -> Dict[str, Any]:
-        """Execute a workflow.
+        """Execute a workflow and return the serialized result.
+
+        See ``run`` for the arguments; this returns ``run(...).result``.
+        """
+        execution = self.run(
+            workflow_id,
+            initial_data=initial_data,
+            manual=manual,
+            event=event,
+            triggered_by=triggered_by,
+        )
+        return execution.result  # type: ignore[return-value]
+
+    def run(
+        self,
+        workflow_id: UUID,
+        initial_data: Optional[Dict[str, Any]] = None,
+        manual: bool = False,
+        event: Optional[EventBase] = None,
+        triggered_by: str = "manual",
+        rerun_of_execution_id: Optional[UUID] = None,
+    ) -> WorkflowExecution:
+        """Execute a workflow and return its stored execution record.
 
         The workflow will only run if is_active=True or manual=True.
 
@@ -57,10 +79,12 @@ class ExecuteWorkflowCommand:
             initial_data: Data passed by the caller (used as trigger_event for manual runs)
             manual: Whether this is a manual execution (bypasses is_active check)
             event: Event schema for event-triggered runs
-            triggered_by: Source of the execution ("manual" or "event")
+            triggered_by: Source of the execution ("manual", "event" or "rerun")
+            rerun_of_execution_id: The execution this run replays, for reruns
 
         Returns:
-            Serialized ExecutionContext dict with workflow_id, status, and error_message
+            The stored WorkflowExecution; its result is the serialized
+            ExecutionContext with workflow_id, status, and error_message
 
         Raises:
             ResourceNotFoundError: If workflow is not found
@@ -131,7 +155,7 @@ class ExecuteWorkflowCommand:
             **context.to_dict(),
         }
 
-        self.execution_repository.create_execution(
+        execution = self.execution_repository.create_execution(
             WorkflowExecution(
                 id=execution_id,
                 workflow_id=workflow_id,
@@ -142,6 +166,7 @@ class ExecuteWorkflowCommand:
                 finished_at=finished_at,
                 result=full_result,
                 error_message=error_message,
+                rerun_of_execution_id=rerun_of_execution_id,
             )
         )
 
@@ -155,7 +180,7 @@ class ExecuteWorkflowCommand:
             ),
         )
 
-        return full_result
+        return execution
 
     def _find_trigger_nodes(self, nodes: List[Node]) -> List[Node]:
         trigger_nodes = []
