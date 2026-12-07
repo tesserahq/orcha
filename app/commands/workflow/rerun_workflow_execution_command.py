@@ -32,9 +32,7 @@ class RerunWorkflowExecutionCommand:
         """
         original = self.execution_repository.get_execution(execution_id)
         if not original or original.workflow_id != workflow_id:
-            raise ResourceNotFoundError(
-                f"Execution with id {execution_id} not found"
-            )
+            raise ResourceNotFoundError(f"Execution with id {execution_id} not found")
 
         trigger_event = (original.result or {}).get("trigger_event")
         if not trigger_event:

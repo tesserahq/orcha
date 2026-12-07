@@ -8,7 +8,6 @@ import pytest
 from app.models.workflow_execution import WorkflowExecution
 from app.repositories.workflow_execution_repository import WorkflowExecutionRepository
 
-
 TRIGGER_EVENT = {
     "source": "identies",
     "spec_version": "1.0",
