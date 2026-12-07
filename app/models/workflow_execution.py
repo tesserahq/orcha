@@ -26,5 +26,8 @@ class WorkflowExecution(Base, TimestampMixin):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     result: Mapped[dict | None] = mapped_column(JSONB, nullable=True)
     error_message: Mapped[str | None] = mapped_column(String, nullable=True)
+    rerun_of_execution_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("workflow_executions.id"), nullable=True
+    )
 
     workflow = relationship("Workflow", foreign_keys=[workflow_id])

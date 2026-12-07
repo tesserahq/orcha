@@ -21,6 +21,7 @@ from app.commands.workflow import (
     CreateWorkflowCommand,
     UpdateWorkflowCommand,
     ExecuteWorkflowCommand,
+    RerunWorkflowExecutionCommand,
 )
 from app.repositories.node_repository import NodeRepository
 from app.schemas.node import Node as NodeSchema
@@ -166,3 +167,24 @@ def list_workflow_executions(
     return paginate(
         db, WorkflowExecutionRepository(db).get_executions_by_workflow(workflow.id)
     )
+
+
+@router.post(
+    "/{workflow_id}/executions/{execution_id}/rerun",
+    response_model=WorkflowExecutionSchema,
+    status_code=status.HTTP_201_CREATED,
+)
+def rerun_workflow_execution(
+    execution_id: UUID,
+    db: DbSession,
+    workflow: Workflow = Depends(get_workflow_by_id),
+    _authorized: bool = Depends(rbac["create"]),
+):
+    """Run the workflow again with the trigger payload of a past execution."""
+    try:
+        return RerunWorkflowExecutionCommand(db).execute(workflow.id, execution_id)
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=str(e),
+        )
